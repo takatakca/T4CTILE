@@ -12,7 +12,7 @@ export async function PUT(req: Request) {
   const b = await readJson(req);
   if (!b) return fail('JSON body required');
   const patch: Record<string, unknown> = {};
-  for (const k of ['welcomeFr', 'welcomeEn', 'photoBaseUrl']) if (b[k] !== undefined) patch[k] = String(b[k]);
+  for (const k of ['welcomeFr', 'welcomeEn', 'photoBaseUrl', 'suggestedItemIds']) if (b[k] !== undefined) patch[k] = String(b[k]);
   if (b.idleSeconds !== undefined) patch.idleSeconds = Number(b.idleSeconds);
   const r = await saveSettings(c.merchantId, patch, tierAtLeast(c.tier, 'premium'));
   return r.ok ? ok({ settings: r.settings }) : fail(r.error);
