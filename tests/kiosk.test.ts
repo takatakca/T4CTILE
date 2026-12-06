@@ -52,6 +52,6 @@ describe('kiosk', () => {
     expect(await saveSettings(MID, { photoBaseUrl: 'https://cdn.example.ca/p/' }, true)).toMatchObject({ ok: true, settings: { photoBaseUrl: 'https://cdn.example.ca/p' } });
     expect(await saveSettings(MID, { suggestedItemIds: 'ITEMSODA0001, ITEMOFF00001, ITEMSODA0001' } as unknown as Partial<KioskSettings>, true)).toMatchObject({ ok: true, settings: { suggestedItemIds: ['ITEMSODA0001', 'ITEMOFF00001'] } });
     expect(await saveSettings(MID, { suggestedItemIds: 'bad id' } as unknown as Partial<KioskSettings>, true)).toMatchObject({ ok: false });
-    expect(await saveSettings(MID, { suggestedItemIds: Array.from({ length: 11 }, (_, i) => `ITEM${i}000`) } as Partial<import('@/lib/domain/kiosk').KioskSettings, true)).toMatchObject({ ok: false });
+    expect(await saveSettings(MID, { suggestedItemIds: Array.from({ length: 11 }, (_, i) => `ITEM${i}000`) } as unknown as Partial<KioskSettings>, true)).toMatchObject({ ok: false });
   });
 });
