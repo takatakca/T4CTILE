@@ -1,6 +1,6 @@
 // T4CTILE: kiosk order → checked → Clover order + kitchen print, numbers per day, rate limit, ready from Food Hub.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kioskMenu, placeOrder, recentOrders, saveSettings } from '@/lib/domain/kiosk';
+import { kioskMenu, liveSuggestedItemIds, placeOrder, recentOrders, saveSettings, type KioskSettings } from '@/lib/domain/kiosk';
 import { readMenu } from '@/lib/clover/menu';
 import { hooks } from '@/lib/domain';
 import { connect, fakeClover, MID } from './helpers';
@@ -24,6 +24,7 @@ describe('kiosk', () => {
     const k = kioskMenu(m.menu, 'https://cdn.example.ca/p');
     expect(Object.keys(k.items)).toEqual(['ITEMSODA0001']);
     expect(k.items.ITEMSODA0001.photo).toBe('https://cdn.example.ca/p/ITEMSODA0001.jpg');
+    expect(liveSuggestedItemIds(m.menu, ['ITEMSODA0001', 'ITEMOFF00001', 'ITEMSODA0001', 'MISSINGITEM'])).toEqual(['ITEMSODA0001']);
   });
 
   it('creates the Clover order, prints it, numbers it, and lights it when Food Hub says ready', async () => {
@@ -50,5 +51,10 @@ describe('kiosk', () => {
     expect(await saveSettings(MID, { idleSeconds: 5 }, true)).toMatchObject({ ok: false });
     expect(await saveSettings(MID, { photoBaseUrl: 'https://cdn.example.ca/p/' }, false)).toMatchObject({ ok: false });
     expect(await saveSettings(MID, { photoBaseUrl: 'https://cdn.example.ca/p/' }, true)).toMatchObject({ ok: true, settings: { photoBaseUrl: 'https://cdn.example.ca/p' } });
+    expect(await saveSettings(MID, { suggestedItemIds: 'ITEMSODA0001, ITEMOFF00001, ITEMSODA0001' } as unknown as Partial<KioskSettings>, true)).toMatchObject({ ok: true, settings: { suggestedItemIds: ['ITEMSODA0001', 'ITEMOFF00001'] } });
+    expect(await saveSettings(MID, { suggestedItemIds: 'none' } as unknown as Partial<KioskSettings>, true)).toMatchObject({ ok: true, settings: { suggestedItemIds: [] } });
+    expect(await saveSettings(MID, { suggestedItemIds: 'ITEMSODA0001' } as unknown as Partial<KioskSettings>, false)).toMatchObject({ ok: false });
+    expect(await saveSettings(MID, { suggestedItemIds: 'bad id' } as unknown as Partial<KioskSettings>, true)).toMatchObject({ ok: false });
+    expect(await saveSettings(MID, { suggestedItemIds: Array.from({ length: 11 }, (_, i) => `ITEM${i}000`) } as unknown as Partial<KioskSettings>, true)).toMatchObject({ ok: false });
   });
 });

@@ -1,7 +1,7 @@
 import { tierAtLeast } from '@/lib/app';
 import { isCtx, requireMerchant } from '@/lib/core/guard';
 import { fail, ok, readJson } from '@/lib/core/http';
-import { saveSettings } from '@/lib/domain/kiosk';
+import { saveSettings, type KioskSettings } from '@/lib/domain/kiosk';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +11,9 @@ export async function PUT(req: Request) {
   if (!isCtx(c)) return c;
   const b = await readJson(req);
   if (!b) return fail('JSON body required');
-  const patch: Record<string, unknown> = {};
-  for (const k of ['welcomeFr', 'welcomeEn', 'photoBaseUrl']) if (b[k] !== undefined) patch[k] = String(b[k]);
+  const patch: Partial<KioskSettings> = {};
+  for (const k of ['welcomeFr', 'welcomeEn', 'photoBaseUrl'] as const) if (b[k] !== undefined) patch[k] = String(b[k]);
+  if (b.suggestedItemIds !== undefined) patch.suggestedItemIds = String(b.suggestedItemIds).split(',').map((id) => id.trim()).filter(Boolean);
   if (b.idleSeconds !== undefined) patch.idleSeconds = Number(b.idleSeconds);
   const r = await saveSettings(c.merchantId, patch, tierAtLeast(c.tier, 'premium'));
   return r.ok ? ok({ settings: r.settings }) : fail(r.error);

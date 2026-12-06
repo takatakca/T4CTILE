@@ -1,6 +1,6 @@
 # DEPLOY — T4CTILE by TAKATAK (`SFH7X57N3B5FJ`)
 
-État : brouillon au portail développeur, scaffold de code déposé dans ce dépôt le 2026-10-28. Voici exactement ce qui reste, pour la vague portail (aucun secret ici — noms de variables seulement).
+État documenté : le rapport TWILO du 2026-11-13 confirme que les 11 apps ont été soumises au Clover App Market le 2026-11-10 et étaient en attente de révision (11/11 SUBMITTED + PENDING review). Cette note plus récente remplace le statut DRAFT du relevé T4CTILE du 2026-10-30. Le statut actuel propre à T4CTILE n'a pas été relu directement dans le portail. Ne pas recréer les plans ni soumettre une seconde fois sans demande « Changes Required » explicite. Aucun secret ici.
 
 ## 1. Developer Dashboard (portail développeur Clover, compte 9KJ25ATT15TTW)
 
@@ -9,7 +9,7 @@
 - [ ] **OAuth** : régler l'URL de redirection à `{APP_BASE_URL}/api/clover/connect/callback`.
 - [ ] **Webhooks** : régler l'URL à `{APP_BASE_URL}/api/clover/webhooks`, abonner les événements : O, I, A ; coller le `verificationCode` reçu au premier POST ; noter le code d'auth du webhook → variable `CLOVER_WEBHOOK_AUTH` (coffre/serveur, jamais ici).
 - [ ] **Facturation App Market** : créer les 3 plans d'abonnement — **Base 50 $/mois · Premium 100 $/mois · VIP 150 $/mois** (CAD) et y associer les fonctionnalités du README.
-- [ ] **Fiche marketplace** : téléverser description FR/EN + légaux depuis `docs/listing/` ; icône, couverture et captures (voir la liste de contrôle du package ; couvertures premium dans `~/workspace/clover-apps/assets-premium/` quand elles existent) ; vidéo de démo à tourner depuis le prototype.
+- [x] **Soumission initiale** : le rapport TWILO du 2026-11-13 confirme 11/11 applications soumises le 2026-11-10. Ne pas retéléverser ou resoumettre sans demande de modification Clover.
 
 ## 2. Variables d'environnement (serveur de l'app — noms seulement)
 
@@ -19,7 +19,7 @@
 
 - [ ] Installer l'app sur le marchand de test et compléter le flux OAuth (connect/start → callback).
 - [ ] Déclencher un événement de chaque type abonné et vérifier la réception au webhook (200, en-tête X-Clover-Auth validé).
-- [ ] Suivre les instructions de test du package (`docs/listing/PACKAGE.md`) pour la revue Clover.
+- [ ] Vérifier le workflow de commande, d'impression et de paiement sur un marchand autorisé selon la procédure de revue Clover. Ne pas déclencher de commande ou paiement réel sans l'autorisation spécifique de Matt.
 
 ## 4. Soumission
 
