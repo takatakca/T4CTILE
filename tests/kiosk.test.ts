@@ -1,6 +1,6 @@
 // T4CTILE: kiosk order → checked → Clover order + kitchen print, numbers per day, rate limit, ready from Food Hub.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kioskMenu, placeOrder, recentOrders, saveSettings } from '@/lib/domain/kiosk';
+import { kioskMenu, placeOrder, recentOrders, saveSettings, type KioskSettings } from '@/lib/domain/kiosk';
 import { readMenu } from '@/lib/clover/menu';
 import { hooks } from '@/lib/domain';
 import { connect, fakeClover, MID } from './helpers';
@@ -50,7 +50,7 @@ describe('kiosk', () => {
     expect(await saveSettings(MID, { idleSeconds: 5 }, true)).toMatchObject({ ok: false });
     expect(await saveSettings(MID, { photoBaseUrl: 'https://cdn.example.ca/p/' }, false)).toMatchObject({ ok: false });
     expect(await saveSettings(MID, { photoBaseUrl: 'https://cdn.example.ca/p/' }, true)).toMatchObject({ ok: true, settings: { photoBaseUrl: 'https://cdn.example.ca/p' } });
-    expect(await saveSettings(MID, { suggestedItemIds: 'ITEMSODA0001, ITEMOFF00001, ITEMSODA0001' } as Partial<import('@/lib/domain/kiosk').KioskSettings, true)).toMatchObject({ ok: true, settings: { suggestedItemIds: ['ITEMSODA0001', 'ITEMOFF00001'] } });
+    expect(await saveSettings(MID, { suggestedItemIds: 'ITEMSODA0001, ITEMOFF00001, ITEMSODA0001' } as unknown as Partial<KioskSettings>, true)).toMatchObject({ ok: true, settings: { suggestedItemIds: ['ITEMSODA0001', 'ITEMOFF00001'] } });
     expect(await saveSettings(MID, { suggestedItemIds: 'bad id' } as Partial<import('@/lib/domain/kiosk').KioskSettings, true)).toMatchObject({ ok: false });
     expect(await saveSettings(MID, { suggestedItemIds: Array.from({ length: 11 }, (_, i) => `ITEM${i}000`) } as Partial<import('@/lib/domain/kiosk').KioskSettings, true)).toMatchObject({ ok: false });
   });
