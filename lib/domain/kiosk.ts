@@ -8,8 +8,8 @@ import { createCloverOrder, printOrder, readMenu, validateCart, type CartLine, t
 import { getStore } from '../core/store';
 import { localDate } from '../core/time';
 
-export interface KioskSettings { welcomeFr: string; welcomeEn: string; idleSeconds: number; photoBaseUrl: string | null }
-export const DEFAULTS: KioskSettings = { welcomeFr: 'Touchez pour commander', welcomeEn: 'Touch to order', idleSeconds: 90, photoBaseUrl: null };
+export interface KioskSettings { welcomeFr: string; welcomeEn: string; idleSeconds: number; photoBaseUrl: string | null; suggestedItemIds: string[] }
+export const DEFAULTS: KioskSettings = { welcomeFr: 'Touchez pour commander', welcomeEn: 'Touch to order', idleSeconds: 90, photoBaseUrl: null, suggestedItemIds: [] };
 export interface KioskOrder { number: number; device: string; cloverOrderId: string; totalCents: number | null; estimateCents: number; ready: boolean; at: string }
 export const ORDERS = 'kiosk_orders';
 const settingsKey = (mid: string) => `m:${mid}:kiosk:settings`;
@@ -24,6 +24,12 @@ export async function saveSettings(mid: string, s: Partial<KioskSettings>, premi
   next.welcomeFr = String(next.welcomeFr ?? '').slice(0, 80) || DEFAULTS.welcomeFr;
   next.welcomeEn = String(next.welcomeEn ?? '').slice(0, 80) || DEFAULTS.welcomeEn;
   if (!Number.isInteger(next.idleSeconds) || next.idleSeconds < 20 || next.idleSeconds > 600) return { ok: false, error: 'Idle time: 20 to 600 seconds.' };
+  const rawSuggestions = (next.suggestedItemIds as unknown as string[] | string | undefined) ?? [];
+  const suggestions = (Array.isArray(rawSuggestions) ? rawSuggestions : String(rawSuggestions).split(','))
+    .map((id) => String(id).trim()).filter(Boolean);
+  if (suggestions.length > 10) return { ok: false, error: 'Choose at most 10 suggested Clover item IDs.' };
+  if (suggestions.some((id) => !/^[A-Za-z0-9_-]{3,64}$/.test(id))) return { ok: false, error: 'Suggested item IDs must be valid Clover item IDs.' };
+  next.suggestedItemIds = [...new Set(suggestions)];
   if (next.photoBaseUrl) {
     if (!premium) return { ok: false, error: 'Large photos are part of the Premium plan.' };
     try { if (new URL(next.photoBaseUrl).protocol !== 'https:') return { ok: false, error: 'Photo address must be https.' }; } catch { return { ok: false, error: 'Photo address is not valid.' }; }
