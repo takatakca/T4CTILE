@@ -28,6 +28,7 @@ export async function saveSettings(mid: string, s: Partial<KioskSettings>, premi
   const suggestions = (Array.isArray(rawSuggestions) ? rawSuggestions : String(rawSuggestions).split(','))
     .map((id) => String(id).trim()).filter(Boolean);
   if (suggestions.length === 1 && suggestions[0].toLowerCase() === 'none') suggestions.length = 0;
+  if (suggestions.length > 0 && !premium) return { ok: false, error: 'Cart suggestions are part of the Premium plan.' };
   if (suggestions.length > 10) return { ok: false, error: 'Choose at most 10 suggested Clover item IDs.' };
   if (suggestions.some((id) => !/^[A-Za-z0-9_-]{3,64}$/.test(id))) return { ok: false, error: 'Suggested item IDs must be valid Clover item IDs.' };
   next.suggestedItemIds = [...new Set(suggestions)];
