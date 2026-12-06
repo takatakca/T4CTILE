@@ -12,5 +12,5 @@ export async function GET(req: Request) {
   if (!isCtx(c)) return c;
   const [m, s] = await Promise.all([readMenu(c.merchantId), getSettings(c.merchantId)]);
   if (!m.ok) return fail(m.error, 502);
-  return ok({ menu: kioskMenu(m.menu, tierAtLeast(c.tier, 'premium') ? s.photoBaseUrl : null), settings: { welcomeFr: s.welcomeFr, welcomeEn: s.welcomeEn, idleSeconds: s.idleSeconds, suggestedItemIds: liveSuggestedItemIds(m.menu, s.suggestedItemIds) }, merchant: c.merchant.name });
+  return ok({ menu: kioskMenu(m.menu, tierAtLeast(c.tier, 'premium') ? s.photoBaseUrl : null), settings: { welcomeFr: s.welcomeFr, welcomeEn: s.welcomeEn, idleSeconds: s.idleSeconds, suggestedItemIds: tierAtLeast(c.tier, 'premium') ? liveSuggestedItemIds(m.menu, s.suggestedItemIds) : [] }, merchant: c.merchant.name });
 }
