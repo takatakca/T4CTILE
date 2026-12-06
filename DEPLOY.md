@@ -1,6 +1,6 @@
 # DEPLOY — T4CTILE by TAKATAK (`SFH7X57N3B5FJ`)
 
-État : brouillon au portail développeur, scaffold de code déposé dans ce dépôt le 2026-10-28. Voici exactement ce qui reste, pour la vague portail (aucun secret ici — noms de variables seulement).
+État source : dernier commit `0c74d124` (2026-11-07). Relevé du portail Drive (2026-10-30) : app Clover `SFH7X57N3B5FJ` toujours DRAFT/non soumise ; permissions Inventory R, Orders R/W, Merchant R, Employees R, Customers R/W confirmées ; plans Canada Base/Premium/VIP déjà créés ; FREE préexistant intact. Le relevé ne prouvait pas le branchement OAuth/webhook, l'installation marchand, ni l'acceptation physique. Revalider le portail avant toute action : ces données sont un état daté, pas une lecture LIVE actuelle. Aucun secret ici.
 
 ## 1. Developer Dashboard (portail développeur Clover, compte 9KJ25ATT15TTW)
 
