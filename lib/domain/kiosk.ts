@@ -51,6 +51,11 @@ export function kioskMenu(menu: Menu, photoBaseUrl: string | null) {
   };
 }
 
+/** Keep configured cross-sells aligned with the current Clover menu snapshot. */
+export function liveSuggestedItemIds(menu: Menu, ids: string[]): string[] {
+  return ids.filter((id, index) => ids.indexOf(id) === index && !!menu.items[id]?.available && menu.items[id]?.priceType !== 'VARIABLE');
+}
+
 async function nextNumber(mid: string): Promise<number> {
   const key = `m:${mid}:kiosk:counter:${localDate()}`;
   const n = ((await getStore().getKv<number>(key)) ?? 0) + 1;
