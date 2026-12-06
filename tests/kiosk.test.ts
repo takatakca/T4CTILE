@@ -1,6 +1,6 @@
 // T4CTILE: kiosk order → checked → Clover order + kitchen print, numbers per day, rate limit, ready from Food Hub.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kioskMenu, placeOrder, recentOrders, saveSettings, type KioskSettings } from '@/lib/domain/kiosk';
+import { kioskMenu, liveSuggestedItemIds, placeOrder, recentOrders, saveSettings, type KioskSettings } from '@/lib/domain/kiosk';
 import { readMenu } from '@/lib/clover/menu';
 import { hooks } from '@/lib/domain';
 import { connect, fakeClover, MID } from './helpers';
@@ -24,6 +24,7 @@ describe('kiosk', () => {
     const k = kioskMenu(m.menu, 'https://cdn.example.ca/p');
     expect(Object.keys(k.items)).toEqual(['ITEMSODA0001']);
     expect(k.items.ITEMSODA0001.photo).toBe('https://cdn.example.ca/p/ITEMSODA0001.jpg');
+    expect(liveSuggestedItemIds(m.menu, ['ITEMSODA0001', 'ITEMOFF00001', 'ITEMSODA0001', 'MISSINGITEM'])).toEqual(['ITEMSODA0001']);
   });
 
   it('creates the Clover order, prints it, numbers it, and lights it when Food Hub says ready', async () => {
