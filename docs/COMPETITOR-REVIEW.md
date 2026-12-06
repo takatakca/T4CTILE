@@ -38,9 +38,9 @@ Source: https://www.clover.com/ca/kiosk (accessed 2026-12-06).
 
 ## Implemented parity improvement in this branch
 
-- Merchants can configure up to 10 suggested Clover item IDs in the kiosk screen settings.
+- Premium merchants can configure up to 10 suggested Clover item IDs in the kiosk screen settings.
 - The kiosk menu API filters those suggestions against the current Clover menu snapshot and excludes unavailable or variable-price items.
-- Suggested items appear as one-tap additions in the cart; items with modifier groups still open the normal required-options dialog.
+- Suggested items appear as one-tap additions in the cart for Premium kiosks; items with modifier groups still open the normal required-options dialog.
 - Duplicate IDs are removed; malformed IDs and more than 10 suggestions are rejected. Enter `none` to clear the list.
 - No third-party service, subscription, external send or new permission is introduced.
 
