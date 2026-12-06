@@ -73,6 +73,7 @@ async function Screen({ ctx }: { ctx: PageCtx }) {
         { name: 'welcomeFr', label: pick(lang, 'Accueil (français)', 'Welcome (French)'), defaultValue: s.welcomeFr },
         { name: 'welcomeEn', label: pick(lang, 'Accueil (anglais)', 'Welcome (English)'), defaultValue: s.welcomeEn },
         { name: 'idleSeconds', label: pick(lang, 'Retour à l’accueil après (s)', 'Back to welcome after (s)'), type: 'number', defaultValue: String(s.idleSeconds) },
+        { name: 'suggestedItemIds', label: pick(lang, 'Suggestions au panier — IDs d’articles Clover (max. 10, séparés par des virgules)', 'Cart upsells — Clover item IDs (max 10, comma-separated)'), type: 'textarea', defaultValue: s.suggestedItemIds.join(', '), placeholder: pick(lang, 'Ex. : IDARTICLE1, IDARTICLE2', 'e.g. ITEMID1, ITEMID2') },
         ...(tierAtLeast(tier, 'premium') ? [{ name: 'photoBaseUrl', label: pick(lang, 'Photos (adresse https, <ID article>.jpg)', 'Photos (https address, <item ID>.jpg)'), type: 'url' as const, defaultValue: s.photoBaseUrl ?? '' }] : []),
       ]} submit={pick(lang, 'Enregistrer', 'Save')} done={pick(lang, 'Enregistré.', 'Saved.')} />
       {!tierAtLeast(tier, 'premium') && <p className="muted small">{pick(lang, 'Photos grand format : forfait Premium.', 'Large photos: Premium plan.')}</p>}
