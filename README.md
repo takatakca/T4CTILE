@@ -2,22 +2,23 @@
 
 **App ID Clover (production) :** `SFH7X57N3B5FJ`
 **Développeur :** TAKATAK (compte développeur Clover 9KJ25ATT15TTW)
-**État au portail :** brouillon (draft) — rien de soumis.
-**Dépôt :** takatakca/T4CTILE
+**Soumission Clover :** les 11 applications ont été soumises le 2026-11-10; le rapport TWILO du 2026-11-13 les indique en attente de révision. Le statut actuel propre à T4CTILE n'a pas été relu directement dans le portail.
+**État de production :** NO-GO LIVE au 2026-12-14. `t4ctile.on2go.ca` n'a retourné aucun A, AAAA ou CNAME au contrôle DNS; Coolify, PostgreSQL de production, installation Clover LIVE et acceptation physique restent non prouvés.
+**Dépôt :** takatakca/T4CTILE · `main` = `0c74d1245d585e4d0b5cac487e96493ae8e0a112`
 
 ## Ce que fait l'app
 
-Interface de commande tactile style grande chaîne + borne libre-service : menu en photos plein écran, gros boutons, branchée sur le vrai menu Clover, paiement sur l'appareil. Fusionne les packages « commande-tactile » et « borne-libre-service ». Jumeaux sandbox : Commande tactile 5YD2CHATX3Q18 · Borne libre-service 3EWA1H7WF0ZET.
+Interface de commande tactile style grande chaîne + borne libre-service : menu en photos plein écran, gros boutons, options et panier branchés sur le menu Clover. La borne web crée la commande dans Clover et l'envoie à l'impression cuisine; le client paie au comptoir. Le paiement intégré sur l'appareil Android/Kiosk + Payments API n'est pas livré.
 
 ## Paliers (doctrine de prix de Matt, 2026-10-28)
 
 Chaque app a SES propres paliers. Base = le nécessaire essentiel · Premium = plus d'avantages · VIP = le full kit, tout ce que Clover offre pour la catégorie.
 
-- **Base 50 $/mois** — parcours borne complet sur le Kiosk (plein écran, démarrage auto) ; menu lu en direct (taxes incluses) ; commande créée dans Clover et imprimée en cuisine ; paiement sur l'appareil associé ; bilingue FR/EN.
-- **Premium 100 $/mois** — + photos grand format depuis notre CDN (clé par ID d'article) ; extras et upsells toujours visibles ; fidélité par téléphone à la borne (LOY4LTY) ; retour auto à l'accueil, écran d'attente promotionnel.
-- **VIP 150 $/mois** — full kit : vente suggestive pilotée par M4RKETING ; paiement par carte-cadeau REW4RDS scannée ; accessibilité et thèmes par marque ; statistiques de parcours vers le dashboard TAKATAK ; mode tactile comptoir inclus.
+Les plans ont déjà été configurés dans le portail selon la note Drive T4CTILE : FREE préexistant `2XH8XR860G42M` (US seulement, USD 0 $); Canada CAD : Base `YTP5S3FAJ2RA0` 50 $ · Premium `A1DAP53QX8M00` 100 $ · VIP `C57WKMVFFH4KM` 150 $. Ne pas recréer ni souscrire.
 
-Prix facturés via les plans d'abonnement du Clover App Market (à créer au portail — voir DEPLOY.md).
+- **Base 50 $/mois** — parcours borne complet (plein écran, démarrage auto) ; menu lu en direct (taxes incluses) ; commande créée dans Clover et imprimée en cuisine ; paiement au comptoir tant que le paiement sur appareil n'est pas livré ; bilingue FR/EN.
+- **Premium 100 $/mois** — photos grand format depuis notre CDN (clé par ID d'article) ; extras et upsells visibles ; fidélité par téléphone à la borne (LOY4LTY) prévue; retour auto à l'accueil, écran d'attente promotionnel.
+- **VIP 150 $/mois** — fonctions prévues : vente suggestive pilotée par M4RKETING ; paiement par carte-cadeau REW4RDS scannée ; accessibilité et thèmes par marque ; statistiques de parcours vers le dashboard TAKATAK ; mode tactile comptoir inclus.
 
 ## Permissions Clover visées
 
@@ -25,39 +26,35 @@ Inventory R · Orders R/W · Merchant R · Employees R · Customers R/W
 
 ## Structure
 
-- `docs/listing/` — fiche marketplace (description FR/EN) et textes légaux, depuis le package de soumission local (`~/workspace/clover-apps/`)
-- `app/api/clover/` — points d'entrée webhook + OAuth (scaffold, même patron que Food Hub)
+- `docs/listing/` — fiche marketplace (description FR/EN) et textes légaux
+- `app/api/clover/` — points d'entrée webhook + OAuth
+- `app/api/readiness/` — contrôle strict de préparation à la release T4CTILE
 - `lib/clover/config.ts` — configuration par variables d'environnement (aucun secret dans le code)
 - `config/app.config.json` — identité de l'app et paliers
-- `DEPLOY.md` — ce qui reste à faire, étape par étape, pour la vague portail
+- `DEPLOY.md` — état, exigences de déploiement et contrôles de release
 
 ## Le système unique TAKATAK
 
-Cette application fait partie de la suite TAKATAK sur Clover : toutes les apps partagent le même dos d'événements (webhooks Clover), le même **client unique reconnu par son numéro de téléphone** (+ courriel), et les mêmes commandes et paiements Clover. Aucune app ne vit en silo : les données qu'elle produit alimentent les autres apps de la suite (voir « Clover API — Main Stuff — Robot Notepad », section 3, déposé au Drive Opérations et dans `~/workspace/clover-apps/`).
+Cette application fait partie de la suite TAKATAK sur Clover : les apps partagent le dos d'événements (webhooks Clover), le client reconnu par son numéro de téléphone (+ courriel), et les commandes et paiements Clover. Aucune app ne vit en silo : les données qu'elle produit alimentent les autres apps de la suite (voir `docs/SUITE_KIT.md` et `takatakca/foodhubca/docs/TAKATAK_SUITE.md`).
 
+## État du code et de la release (2026-12-14)
 
-## État du code (2026-10-28)
+- `main` reste à `0c74d1245d585e4d0b5cac487e96493ae8e0a112`.
+- PR #6 contient les upsells Premium et la CI Node 22. Son commit de tête `c855c004c58540ed967f3ce566e8f35a9eb25f61` a passé le run #11 (install, typecheck, tests, build), mais la PR reste ouverte et non fusionnée.
+- Le contrôle strict `/api/readiness` est ajouté sur la branche de relève : il exige PostgreSQL répondant, variables Clover obligatoires, origine HTTPS et SHA de source complet. Voir `DEPLOY.md`.
+- Le endpoint partagé `/api/health` est une sonde de liveness et ne certifie pas à lui seul PostgreSQL, la configuration Clover ni l'identité de l'image.
 
-Application Next.js 16 qui fonctionne (tests verts, build OK). Mise en ligne : `DEPLOY.md` § 5.
-
-**Ce qui marche :**
-- **Commun (kit Suite TAKATAK, identique dans les 9 apps)** : connexion Clover OAuth v2 (jetons scellés, rafraîchis
-  seuls, supprimés à la désinstallation) · webhook Clover (vérification, X-Clover-Auth, chaque événement une fois) ·
-  base PostgreSQL (ou mémoire en dev) · session marchand · paliers Base / Premium / VIP lus depuis la facturation
-  Clover (`OWN_MERCHANTS` = VIP) · marchand `RNVTBYMCKXEJ1` en lecture seule · lien Suite TAKATAK avec Food Hub ·
-  page d'accueil FR/EN, tableau de bord `/app`, pages légales `/legal/*`, `/api/health`, `/api/cron`, clés d'appareils.
-- **Tableau de bord premium (2026-10-29, kit commun)** : menu latéral avec sous-menus (les écrans de cette app,
-  Suite TAKATAK, Mon compte, Aide) · Mon compte → Profil, Forfait et facturation, Actions autorisées, Appareils,
-  Paiements et dépôts, Sécurité et données (export JSON), Journal d'activité · rôle Clover de la personne (propriétaire,
-  administrateur, gérant, employé) vérifié par le serveur pour chaque action sensible, et noté au journal · sélecteur
-  des 9 apps de la suite (annuaire Food Hub) · version mobile. Comment tout s'emboîte : `docs/SUITE_KIT.md`.
-- Borne web plein écran `/kiosk` (FR/EN, gros boutons, photos Premium, options avec min/max, panier, retour auto à l'accueil)
-- Jumelage par clé de borne ; commande vérifiée contre le menu Clover → commande Clover « Borne <nom> · #<n> » + impression cuisine
-- Limite 20 commandes / 10 min par borne ; numéros par jour ; écran « prête » alimenté par Food Hub
+**Ce qui marche dans le code :**
+- Connexion Clover OAuth v2 (jetons scellés, rafraîchis seuls, supprimés à la désinstallation) · webhook Clover (vérification, X-Clover-Auth, chaque événement une fois) · PostgreSQL en production ou mémoire en développement/tests · session marchand · paliers lus depuis la facturation Clover · marchand `RNVTBYMCKXEJ1` en lecture seule · lien Suite TAKATAK avec Food Hub · accueil FR/EN, tableau de bord `/app`, pages légales, health/cron et clés d'appareils.
+- Tableau de bord premium avec rôles Clover, actions autorisées, journal d'activité et export JSON.
+- Borne web plein écran `/kiosk` (FR/EN, gros boutons, photos Premium, options min/max, panier, retour auto à l'accueil).
+- Jumelage par clé de borne; commande vérifiée contre le menu Clover, commande Clover « Borne <nom> · #<n> » et impression cuisine.
+- Suggestions d'articles complémentaires Premium sur la branche PR #6; ne pas les considérer fusionnées dans `main` avant acceptation propriétaire.
 
 **Ce qui reste :**
-- **Paiement sur l'appareil** (application Android Kiosk + Payments API) : la borne web fait « payer au comptoir ».
-- Fidélité à la borne (LOY4LTY), carte-cadeau (REW4RDS), vente suggestive (M4RKETING) — API déjà prêtes dans ces apps.
+- Déploiement Coolify, DNS, PostgreSQL de production et preuves HTTP exact-SHA.
+- Configuration OAuth/webhooks et vérification du statut actuel Clover dans le portail.
+- Installation sur marchand de production autorisé et acceptation physique de la borne.
+- Paiement sur appareil (Android Kiosk + Payments API), fidélité à la borne, carte-cadeau et intégrations d'upsell encore à intégrer/valider.
 
-**Développer :** `npm install` · `npm run dev` · `npm run typecheck` · `npm test` · `npm run build`. Règles pour
-les agents : `AGENTS.md` ; journal : `WORKLOG.md`.
+**Développer :** `npm ci` · `npm run dev` · `npm run typecheck` · `npm test` · `npm run build`. Règles : `AGENTS.md` ; journal : `WORKLOG.md`.
