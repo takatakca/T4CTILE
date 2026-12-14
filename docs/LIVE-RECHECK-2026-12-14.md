@@ -51,3 +51,9 @@ Branche : `fix/t4ctile-release-readiness-20261214`.
 4. Obtenir l'autorisation explicite de Matt pour l'installation sur un marchand LIVE, les tests de commande/paiement et l'acceptation physique.
 5. Ne pas fusionner PR #6 ou cette branche automatiquement; Matt reste seul à fusionner `main`.
 
+## PR #7 — contrôle de la branche de relève
+
+- PR #7 : https://github.com/takatakca/T4CTILE/pull/7, brouillon ouvert contre `main`; aucun merge.
+- La lecture de `.github/workflows/ci.yml` sur `main` retourne 404. Le workflow `T4CTILE CI` existe sur la branche PR #6 seulement, car il y a été ajouté et PR #6 n'est pas fusionnée.
+- PR #7 n'a donc aucun run CI ni statut de commit au moment de cette relecture. Les fichiers `app/api/readiness/route.ts` et `tests/readiness.test.ts` ont été relus depuis la branche, mais leurs tests/typecheck/build ne sont pas déclarés réussis.
+- Après mise à disposition d'un workflow sur `main`, exécuter et vérifier les quatre étapes sur le HEAD final de PR #7 avant toute acceptation.
