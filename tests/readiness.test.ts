@@ -81,4 +81,18 @@ describe('T4CTILE production readiness', () => {
       missing: expect.arrayContaining(['APP_BASE_URL_HTTPS_ORIGIN', 'SOURCE_COMMIT']),
     });
   });
+
+  it.each([
+    'https://fixture:private@example.invalid',
+    'https://example.invalid/path/..',
+    'https://example.invalid?',
+    'https://example.invalid#',
+  ])('rejects a non-origin URL without echoing its value (%#)', async (url) => {
+    process.env.APP_BASE_URL = url;
+    const response = await GET();
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body.missing).toContain('APP_BASE_URL_HTTPS_ORIGIN');
+    expect(JSON.stringify(body)).not.toContain('example.invalid');
+  });
 });

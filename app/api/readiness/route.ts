@@ -28,7 +28,10 @@ export async function GET() {
   if (appBaseUrl) {
     try {
       const origin = new URL(appBaseUrl);
-      if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || origin.hash) {
+      // URL normalizes dot segments and empty query/fragment delimiters.
+      // Check the original authority too, before trusting the parsed origin.
+      if (!/^https:\/\/[^/\\@?#\s]+$/i.test(appBaseUrl) ||
+          origin.protocol !== 'https:' || origin.username || origin.password) {
         missing.push('APP_BASE_URL_HTTPS_ORIGIN');
       }
     } catch {

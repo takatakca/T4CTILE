@@ -1,9 +1,9 @@
 # DEPLOY — T4CTILE by TAKATAK (`SFH7X57N3B5FJ`)
 
-## État vérifié — 2026-12-14
+## État vérifié — 2026-12-20
 
-- Dépôt `takatakca/T4CTILE`, `main` = `0c74d1245d585e4d0b5cac487e96493ae8e0a112`.
-- PR #6 (`feat(t4ctile): cart upsells, CI and Clover production handoff`) demeure OPEN / non fusionnée. Son commit de tête `c855c004c58540ed967f3ce566e8f35a9eb25f61` a passé le run GitHub Actions #11 : `npm ci`, typecheck, tests et build. Cela valide cette branche source, pas le déploiement.
+- Dépôt `takatakca/T4CTILE`, `main` = `b53efcb1001809301ce5a0f003d9b51d27098820`.
+- Les PR #6 et #8 sont fusionnées. La CI Node 22 vérifie les types, les tests et la compilation. Matt reste responsable de la fusion dans `main`.
 - Le rapport TWILO du 2026-11-13 confirme que les 11 applications ont été soumises au Clover App Market le 2026-11-10 et étaient en attente de révision à cette date. La décision actuelle propre à T4CTILE n'a pas été relue directement dans le portail. La note DRAFT du 2026-10-30 est historique et ne doit pas être présentée comme le statut courant.
 - Plans déjà configurés selon la note Drive T4CTILE et l'issue #5 : FREE préexistant `2XH8XR860G42M` (US/USD 0 $), Base `YTP5S3FAJ2RA0` (CAD 50 $), Premium `A1DAP53QX8M00` (CAD 100 $), VIP `C57WKMVFFH4KM` (CAD 150 $). Ne pas recréer, dupliquer, acheter ni souscrire.
 - `t4ctile.on2go.ca` n'avait aucun enregistrement A, AAAA ou CNAME lors du contrôle DNS en lecture seule du 2026-12-14 (DNSChecker.ca). La sonde HTTP n'a pas pu atteindre l'hôte.
@@ -30,7 +30,9 @@ Ne jamais copier de valeur secrète dans GitHub, Drive, les journaux ou cette do
 
 ## 3. Vérification source et tests
 
-Sur la branche à accepter, exécuter Node 22 : `npm ci --no-audit --no-fund`, `npm run typecheck`, `npm test`, `npm run build`. La preuve connue pour PR #6 est le run #11 vert sur `c855c004c58540ed967f3ce566e8f35a9eb25f61`. Cette preuve ne remplace pas les contrôles de production ci-dessous.
+Sur la branche à accepter, exécuter Node 22 : `npm ci --no-audit --no-fund`, `npm run typecheck`, `npm test`, `npm run build`. Vérifier la CI du commit en revue. Les tests simulés ne certifient ni le marchand ni la production.
+
+Une origine HTTPS ne doit contenir ni identifiants, ni chemin applicatif, ni paramètres, ni fragment. Le contrôle renvoie uniquement le nom du critère en défaut.
 
 ## 4. Soumission
 
@@ -61,6 +63,8 @@ Food Hub : `FOODHUB_SUITE_T4CTILE_URL=APP_BASE_URL/api/suite/events` et `FOODHUB
 
 ### 5.4 Contrôles HTTP après déploiement
 
+Le 20 décembre 2026 à 09 h 58 HNE, les deux routes ci-dessous ont renvoyé HTTP 503 depuis le point de contrôle. La connexion en amont a échoué sans réponse applicative vérifiable. Faire confirmer la disponibilité depuis un accès indépendant.
+
 1. `GET APP_BASE_URL/api/health` : contrôle de présence applicative et de stockage; ce endpoint partagé est une sonde de liveness et ne suffit pas à certifier la release.
 2. `GET APP_BASE_URL/api/readiness` : contrôle strict T4CTILE. Il doit retourner HTTP 200, `ok: true`, `ready: true`, `storage: "ok"`, `storageMode: "postgres"`, `missing: []` et le SHA complet déployé dans `commit`. Sinon la release est NO-GO.
 3. Répéter les requêtes directes sans cache et confirmer que le SHA exact reste servi sur l'hôte public. Une réponse DNS, une CI verte ou un aperçu ne remplace pas cette preuve.
@@ -68,6 +72,8 @@ Food Hub : `FOODHUB_SUITE_T4CTILE_URL=APP_BASE_URL/api/suite/events` et `FOODHUB
 Le nouvel endpoint `/api/readiness` échoue volontairement (HTTP 503) si PostgreSQL ne répond pas, si le stockage est en mémoire, si une configuration Clover obligatoire manque, si l'origine n'est pas HTTPS ou si `SOURCE_COMMIT` n'est pas un SHA complet. Il n'expose aucune valeur secrète.
 
 ### 5.5 Installation et acceptation
+
+Vérifier la commande, l’impression et le paiement sur un marchand autorisé selon la procédure de revue Clover. Toute opération réelle nécessite une autorisation spécifique de Matt.
 
 - Installer seulement sur un marchand de production explicitement autorisé par Matt; le marchand `RNVTBYMCKXEJ1` reste strictement en lecture seule.
 - Vérifier OAuth, lecture du menu, jumelage/révocation de borne, changement de langue et écran d'attente.

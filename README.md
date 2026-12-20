@@ -3,8 +3,8 @@
 **App ID Clover (production) :** `SFH7X57N3B5FJ`
 **Développeur :** TAKATAK (compte développeur Clover 9KJ25ATT15TTW)
 **Soumission Clover :** les 11 applications ont été soumises le 2026-11-10; le rapport TWILO du 2026-11-13 les indique en attente de révision. Le statut actuel propre à T4CTILE n'a pas été relu directement dans le portail.
-**État de production :** NO-GO LIVE au 2026-12-14. `t4ctile.on2go.ca` n'a retourné aucun A, AAAA ou CNAME au contrôle DNS; Coolify, PostgreSQL de production, installation Clover LIVE et acceptation physique restent non prouvés.
-**Dépôt :** takatakca/T4CTILE · `main` = `0c74d1245d585e4d0b5cac487e96493ae8e0a112`
+**Production non certifiée au 20 décembre 2026.** Les contrôles publics de santé et de préparation ont renvoyé HTTP 503 depuis le point de vérification. Aucun SHA servi n’a pu être lu.
+**Dépôt :** takatakca/T4CTILE · `main` = `b53efcb1001809301ce5a0f003d9b51d27098820`
 
 ## Ce que fait l'app
 
@@ -37,10 +37,10 @@ Inventory R · Orders R/W · Merchant R · Employees R · Customers R/W
 
 Cette application fait partie de la suite TAKATAK sur Clover : les apps partagent le dos d'événements (webhooks Clover), le client reconnu par son numéro de téléphone (+ courriel), et les commandes et paiements Clover. Aucune app ne vit en silo : les données qu'elle produit alimentent les autres apps de la suite (voir `docs/SUITE_KIT.md` et `takatakca/foodhubca/docs/TAKATAK_SUITE.md`).
 
-## État du code et de la release (2026-12-14)
+## État du code au 20 décembre 2026
 
-- `main` reste à `0c74d1245d585e4d0b5cac487e96493ae8e0a112`.
-- PR #6 contient les upsells Premium et la CI Node 22. Son commit de tête `c855c004c58540ed967f3ce566e8f35a9eb25f61` a passé le run #11 (install, typecheck, tests, build), mais la PR reste ouverte et non fusionnée.
+- `main` reste à `b53efcb1001809301ce5a0f003d9b51d27098820`.
+- Les PR #6 et #8 sont fusionnées. La CI Node 22 vérifie les types, les tests et la compilation. Matt reste responsable de la fusion dans `main`.
 - Le contrôle strict `/api/readiness` est ajouté sur la branche de relève : il exige PostgreSQL répondant, variables Clover obligatoires, origine HTTPS et SHA de source complet. Voir `DEPLOY.md`.
 - Le endpoint partagé `/api/health` est une sonde de liveness et ne certifie pas à lui seul PostgreSQL, la configuration Clover ni l'identité de l'image.
 
@@ -49,7 +49,7 @@ Cette application fait partie de la suite TAKATAK sur Clover : les apps partagen
 - Tableau de bord premium avec rôles Clover, actions autorisées, journal d'activité et export JSON.
 - Borne web plein écran `/kiosk` (FR/EN, gros boutons, photos Premium, options min/max, panier, retour auto à l'accueil).
 - Jumelage par clé de borne; commande vérifiée contre le menu Clover, commande Clover « Borne <nom> · #<n> » et impression cuisine.
-- Suggestions d'articles complémentaires Premium sur la branche PR #6; ne pas les considérer fusionnées dans `main` avant acceptation propriétaire.
+- Le marchand peut configurer jusqu’à 10 articles complémentaires Premium par identifiant Clover. Le panier vérifie leur disponibilité dans le menu renvoyé par Clover.
 
 **Ce qui reste :**
 - Déploiement Coolify, DNS, PostgreSQL de production et preuves HTTP exact-SHA.
