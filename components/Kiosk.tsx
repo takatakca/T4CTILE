@@ -16,7 +16,7 @@ export function Kiosk() {
   const [key, setKey] = useState<string | null>(null);
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [settings, setSettings] = useState({ welcomeFr: '', welcomeEn: '', idleSeconds: 90 });
+  const [settings, setSettings] = useState({ welcomeFr: '', welcomeEn: '', idleSeconds: 90, suggestedItemIds: [] as string[] });
   const [err, setErr] = useState('');
   const [started, setStarted] = useState(false);
   const [cat, setCat] = useState<string | null>(null);
@@ -52,6 +52,11 @@ export function Kiosk() {
     idle.current = setTimeout(reset, (settings.idleSeconds || 90) * 1000);
   }, [reset, settings.idleSeconds]);
   useEffect(() => { window.addEventListener('pointerdown', touch); return () => window.removeEventListener('pointerdown', touch); }, [touch]);
+
+  const addSuggested = useCallback((it: Item) => {
+    if (it.groups.length) setOpen(it);
+    else setCart((c) => [...c, { itemId: it.id, quantity: 1, modifierIds: [] }]);
+  }, []);
 
   const lineCents = useCallback((l: Line) => {
     const it = menu?.items[l.itemId];
@@ -112,6 +117,10 @@ export function Kiosk() {
       </section>
       <aside className="kiosk-cart">
         <h2>{t('Votre commande', 'Your order')}</h2>
+        {settings.suggestedItemIds.map((id) => menu.items[id]).filter((it): it is Item => !!it).length > 0 && <section aria-label={t('Suggestions', 'Suggestions')}>
+          <h3>{t('Complétez votre commande', 'Complete your order')}</h3>
+          {settings.suggestedItemIds.map((id) => menu.items[id]).filter((it): it is Item => !!it).map((it) => <button key={it.id} className="ghost" style={{ width: '100%', minHeight: 48, marginBottom: 6 }} onClick={() => addSuggested(it)}>{it.name} · {$(it.priceCents, lang)} +</button>)}
+        </section>}
         {cart.map((l, i) => (
           <div key={i} className="row" style={{ justifyContent: 'space-between' }}>
             <span>{l.quantity} × {menu.items[l.itemId]?.name}</span>
