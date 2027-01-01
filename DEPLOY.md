@@ -1,15 +1,15 @@
 # DEPLOY — T4CTILE by TAKATAK (`SFH7X57N3B5FJ`)
 
-## État vérifié — 2026-12-20
+## État vérifié — 2027-01-01 (source GitHub seulement)
 
-- Dépôt `takatakca/T4CTILE`, `main` = `b53efcb1001809301ce5a0f003d9b51d27098820`.
-- Les PR #6 et #8 sont fusionnées. La CI Node 22 vérifie les types, les tests et la compilation. Matt reste responsable de la fusion dans `main`.
-- Le rapport TWILO du 2026-11-13 confirme que les 11 applications ont été soumises au Clover App Market le 2026-11-10 et étaient en attente de révision à cette date. La décision actuelle propre à T4CTILE n'a pas été relue directement dans le portail. La note DRAFT du 2026-10-30 est historique et ne doit pas être présentée comme le statut courant.
+- Dépôt `takatakca/T4CTILE`. Référence de source à la rédaction, avant ce correctif : `ea51541da6a20fe449c0b25982eb8ccddc9c4a82`. Le SHA à déployer se lit sur `main` au moment du déploiement.
+- Les PR #1, #3, #4, #6, #7, #8, #9 et #10 sont fusionnées. La CI Node 22 (types, tests, compilation) a réussi sur la référence ci-dessus le 2026-12-30 (UTC). Matt reste responsable de la fusion dans `main`.
+- Le rapport TWILO du 2026-11-13 indique que les 11 applications ont été soumises au Clover App Market le 2026-11-10 et étaient alors en attente de révision. La décision actuelle propre à T4CTILE n'a pas été relue dans le portail. La note DRAFT du 2026-10-30 est historique.
 - Plans déjà configurés selon la note Drive T4CTILE et l'issue #5 : FREE préexistant `2XH8XR860G42M` (US/USD 0 $), Base `YTP5S3FAJ2RA0` (CAD 50 $), Premium `A1DAP53QX8M00` (CAD 100 $), VIP `C57WKMVFFH4KM` (CAD 150 $). Ne pas recréer, dupliquer, acheter ni souscrire.
-- `t4ctile.on2go.ca` n'avait aucun enregistrement A, AAAA ou CNAME lors du contrôle DNS en lecture seule du 2026-12-14 (DNSChecker.ca). La sonde HTTP n'a pas pu atteindre l'hôte.
-- Aucune preuve actuelle de ressource Coolify, PostgreSQL de production, variables runtime, OAuth/webhooks actifs, installation Clover LIVE, acceptation d'un marchand ou essai physique de borne.
+- `t4ctile.on2go.ca` : aucun enregistrement A, AAAA ou CNAME le 2026-12-14 (DNSChecker.ca) ; NXDOMAIN rapporté le 2026-12-31 vers 10 h 25 HNE. À revérifier avant tout déploiement.
+- Aucun déploiement n'est enregistré sur GitHub. Aucune preuve actuelle de ressource d'hébergement, PostgreSQL de production, variables d'exécution, OAuth/webhooks actifs, installation Clover LIVE, acceptation d'un marchand ou essai physique de borne.
 
-**Verdict : NO-GO LIVE.** La prochaine dépendance externe est la création/validation DNS et de la ressource Coolify par le propriétaire, puis la configuration Clover autorisée. Aucun secret, DNS, ressource Coolify, marchand, commande, paiement ou listing n'a été modifié ici.
+**Verdict : NO-GO LIVE.** Prochaines dépendances externes : confirmation de l'hébergement réel par le propriétaire, création et validation du DNS et de la ressource, puis configuration Clover autorisée. Aucun secret, DNS, ressource, marchand, commande, paiement ou listing n'a été modifié ici.
 
 ## 1. Developer Dashboard (portail développeur Clover, compte 9KJ25ATT15TTW)
 
@@ -20,11 +20,19 @@
 - Facturation : les plans FREE, Base, Premium et VIP listés ci-dessus existent déjà selon les notes disponibles. Vérifier leurs libellés/prix dans le portail; ne jamais les recréer.
 - Fiche marketplace : les 11 applications ont été soumises le 2026-11-10. Ne pas téléverser ou soumettre une seconde fois sauf demande Clover explicite.
 
-## 2. Variables d'environnement (noms seulement; valeurs dans Coolify)
+## 2. Variables d'environnement (noms seulement; valeurs chez l'hébergeur)
 
-`CLOVER_APP_ID` (= `SFH7X57N3B5FJ`) · `CLOVER_CLIENT_ID` · `CLOVER_CLIENT_SECRET` · `CLOVER_WEBHOOK_AUTH` · `CLOVER_API_BASE` · `APP_BASE_URL` · `DATABASE_URL` · `SOURCE_COMMIT`
+Exigées par `/api/readiness` :
+- `APP_BASE_URL` (origine HTTPS) · `DATABASE_URL` (PostgreSQL) · `CLOVER_CLIENT_SECRET` · `CLOVER_WEBHOOK_AUTH`.
+- `TOKEN_ENCRYPTION_KEY` : 32 octets, en 64 caractères hexadécimaux ou en base64 standard (pas base64url).
+- `SESSION_SECRET` : 32 caractères ou plus. `ADMIN_TOKEN` : 24 caractères ou plus.
+- `SOURCE_COMMIT` : SHA complet de 40 caractères. Dans un conteneur, il est fourni à la construction de l'image et ne doit pas être remplacé à l'exécution par une autre valeur ou une valeur vide.
 
-Variables supplémentaires selon les fonctionnalités : `TOKEN_ENCRYPTION_KEY` · `SESSION_SECRET` · `ADMIN_TOKEN` · `OWN_MERCHANTS` · `NEVER_WRITE_MERCHANTS` · `FOODHUB_URL` · `FOODHUB_SUITE_SECRET`.
+`T4CTILE_BUILD_COMMIT` est fixé par le Dockerfile : ne jamais le définir à la main. Un SHA déclaré ne prouve pas à lui seul la provenance de l'image.
+
+Facultatives, avec valeur par défaut ou fonction désactivée : `CLOVER_APP_ID` et `CLOVER_CLIENT_ID` (`SFH7X57N3B5FJ`) · `CLOVER_API_BASE` (`https://api.clover.com`) · `CLOVER_WEB_URL` (déduite) · `APP_TIMEZONE` (`America/Toronto`) · `SUPPORT_URL` (bouton de soutien affiché seulement pour une adresse `https://`) · `OWN_MERCHANTS` · `FOODHUB_URL` · `FOODHUB_SUITE_SECRET`.
+
+`NEVER_WRITE_MERCHANTS` : par défaut `RNVTBYMCKXEJ1`. Si la variable est définie, elle REMPLACE ce défaut : toujours y inclure `RNVTBYMCKXEJ1`.
 
 Ne jamais copier de valeur secrète dans GitHub, Drive, les journaux ou cette documentation. Ne jamais remplacer/faire expirer une clé existante.
 
@@ -42,19 +50,23 @@ La soumission initiale est rapportée comme effectuée le 2026-11-10 (11/11), en
 
 Adresse proposée : `https://t4ctile.on2go.ca`. **DNS absent au contrôle du 2026-12-14** : aucun A, AAAA ou CNAME retourné. La ressource Coolify et l'URL ne sont donc pas certifiées.
 
-### 5.1 Coolify (intervention propriétaire)
+### 5.1 Premier déploiement (intervention propriétaire, chaque action autorisée une à une)
 
-1. Créer/vérifier une ressource distincte pour `takatakca/T4CTILE`, branche `main`, Build pack Dockerfile, port 3000 et domaine HTTPS validé.
-2. Créer/vérifier une base PostgreSQL dédiée dans Coolify et injecter son URL interne dans `DATABASE_URL`. La mémoire n'est réservée qu'au développement et aux tests.
-3. Définir les variables runtime listées à la section 2. `SOURCE_COMMIT` doit être le SHA complet (40 caractères hexadécimaux) de l'image effectivement déployée; ce n'est pas un secret.
-4. Déployer seulement après validation du domaine, de la ressource, de la persistance, des sauvegardes et du retour arrière. Aucun déploiement n'est autorisé par ce document.
-5. Configurer la tâche planifiée Coolify (toutes les 5 min) seulement après acceptation du service : `curl -fsS -H "Authorization: Bearer $ADMIN_TOKEN" "$APP_BASE_URL/api/cron"`.
+1. Arrêter avec Matt et Alkao l'hébergeur, l'adresse, la base et les preuves acceptées. La procédure ci-dessous suppose Coolify (Dockerfile, port 3000) ; tout autre hébergeur demande une procédure distincte.
+2. Vérifier les prérequis, la compatibilité du schéma, les sauvegardes et la version de repli. La première lecture du stockage peut créer des tables et un index.
+3. Créer/vérifier la ressource pour `takatakca/T4CTILE`, branche `main`, le domaine HTTPS et une base PostgreSQL dédiée (`DATABASE_URL`). La mémoire est réservée au développement et aux tests.
+4. Saisir les variables de la section 2, sauf `CLOVER_WEBHOOK_AUTH` (pas encore connue) et `T4CTILE_BUILD_COMMIT`.
+5. Construire l'image avec l'argument `SOURCE_COMMIT` égal au SHA complet déployé (Docker : `--build-arg SOURCE_COMMIT=<SHA>`). La façon de le transmettre chez l'hébergeur est à confirmer. Ce document n'autorise aucun déploiement.
+6. Attendu à ce stade : `/api/health` répond 200 ; `/api/readiness` répond 503 avec `missing: ["CLOVER_WEBHOOK_AUTH"]`. Tout autre élément manquant : corriger avant de continuer. Ne jamais contourner ce contrôle.
+7. Le propriétaire autorisé inscrit l'URL de webhook dans le portail Clover (section 5.2), lit le code de vérification par `GET APP_BASE_URL/api/clover/webhooks` avec `Authorization: Bearer $ADMIN_TOKEN`, puis le colle dans le portail.
+8. Saisir `CLOVER_WEBHOOK_AUTH`, redémarrer, puis exiger `/api/readiness` = 200 avec la révision complète approuvée (section 5.4).
+9. Seulement après acceptation, créer la tâche planifiée (toutes les 5 min) : `wget -qO- --header="Authorization: Bearer $ADMIN_TOKEN" "$APP_BASE_URL/api/cron"`.
 
 ### 5.2 Clover Developer Dashboard (app `SFH7X57N3B5FJ`)
 
 - Site URL : `APP_BASE_URL`; Alternate Launch Path : `/api/clover/connect/callback`.
 - REST Configuration : Default OAuth Response = Code.
-- Webhook URL : `APP_BASE_URL/api/clover/webhooks`; événements O, I, A. Vérifier le challenge selon la procédure Clover et conserver le code d'authentification dans Coolify seulement.
+- Webhook URL : `APP_BASE_URL/api/clover/webhooks`; événements O, I, A. Suivre les étapes 7 et 8 de la section 5.1. Conserver la valeur d'authentification chez l'hébergeur seulement.
 - Plans : conserver les identifiants existants. Aucun achat, abonnement, changement de plan ou modification de clé n'est requis par cette relève.
 
 ### 5.3 Suite TAKATAK (facultatif, avec Food Hub)
@@ -77,6 +89,7 @@ Vérifier la commande, l’impression et le paiement sur un marchand autorisé s
 
 - Installer seulement sur un marchand de production explicitement autorisé par Matt; le marchand `RNVTBYMCKXEJ1` reste strictement en lecture seule.
 - Vérifier OAuth, lecture du menu, jumelage/révocation de borne, changement de langue et écran d'attente.
+- Impression cuisine : si le tableau de bord indique « Impression cuisine à vérifier », vérifier le billet en cuisine et ne pas repasser la commande. Essayer en français et en anglais une impression acceptée, refusée et interrompue (essai matériel autorisé séparément).
 - Le paiement intégré sur l'appareil Android/Kiosk + Payments API n'est pas livré; le parcours web actuel fait payer au comptoir.
 - Fidélité LOY4LTY, carte-cadeau REW4RDS et ventes suggestives M4RKETING restent à intégrer/valider dans T4CTILE.
 - Tester physiquement démarrage plein écran, cibles tactiles, options/panier, inactivité, reconnexion, reload et accessibilité sur l'appareil réel.

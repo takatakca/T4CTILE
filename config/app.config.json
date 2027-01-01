@@ -31,7 +31,11 @@
     "CLOVER_WEBHOOK_AUTH",
     "CLOVER_API_BASE",
     "APP_BASE_URL",
-    "DATABASE_URL"
+    "DATABASE_URL",
+    "TOKEN_ENCRYPTION_KEY",
+    "SESSION_SECRET",
+    "ADMIN_TOKEN",
+    "SOURCE_COMMIT"
   ],
   "summaryFr": "Commande tactile et borne libre-service : menu en photos plein écran, gros boutons, branchée sur le vrai menu Clover ; la commande arrive dans Clover et s’imprime en cuisine.",
   "summaryEn": "Touch ordering and self-service kiosk: full-screen photo menu, big buttons, on the real Clover menu; the order lands in Clover and prints in the kitchen."

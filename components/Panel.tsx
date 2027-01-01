@@ -30,7 +30,10 @@ function OrdersCard({ lang, orders, limit, title }: { lang: 'fr' | 'en'; orders:
       {orders.length === 0 ? <Empty icon="kiosk">{pick(lang, 'Aucune commande aux bornes depuis 24 heures.', 'No kiosk order in the last 24 hours.')}</Empty> : (
         <div className="table-wrap"><table><thead><tr><th>#</th><th>{pick(lang, 'Heure', 'Time')}</th><th>{pick(lang, 'Borne', 'Kiosk')}</th><th className="right">Total</th><th>{pick(lang, 'État', 'Status')}</th></tr></thead>
           <tbody>{orders.slice(0, limit).map((o) => <tr key={o.cloverOrderId}><td><strong>{o.number}</strong></td><td>{time(o.at)}</td><td>{o.device}</td><td className="right">{money(o.totalCents ?? o.estimateCents, lang)}</td>
-            <td>{o.ready ? <Badge tone="ok">{pick(lang, 'Prête', 'Ready')}</Badge> : <Badge>{pick(lang, 'En préparation', 'Preparing')}</Badge>}</td></tr>)}</tbody></table></div>
+            <td>
+              {o.ready ? <Badge tone="ok">{pick(lang, 'Prête', 'Ready')}</Badge> : <Badge>{pick(lang, 'En préparation', 'Preparing')}</Badge>}
+              {o.printAccepted === false && <Badge tone="warn">{pick(lang, 'Impression cuisine à vérifier', 'Check kitchen ticket')}</Badge>}
+            </td></tr>)}</tbody></table></div>
       )}
     </Card>
   );

@@ -10,7 +10,11 @@ import { localDate } from '../core/time';
 
 export interface KioskSettings { welcomeFr: string; welcomeEn: string; idleSeconds: number; photoBaseUrl: string | null; suggestedItemIds: string[] }
 export const DEFAULTS: KioskSettings = { welcomeFr: 'Touchez pour commander', welcomeEn: 'Touch to order', idleSeconds: 90, photoBaseUrl: null, suggestedItemIds: [] };
-export interface KioskOrder { number: number; device: string; cloverOrderId: string; totalCents: number | null; estimateCents: number; ready: boolean; at: string }
+export interface KioskOrder {
+  number: number; device: string; cloverOrderId: string; totalCents: number | null; estimateCents: number; ready: boolean; at: string;
+  /** Request accepted by Clover, not a paper receipt. Missing on older orders. */
+  printAccepted?: boolean;
+}
 export const ORDERS = 'kiosk_orders';
 const settingsKey = (mid: string) => `m:${mid}:kiosk:settings`;
 const MAX_ORDERS_PER_10_MIN = 20;
@@ -80,8 +84,9 @@ export async function placeOrder(mid: string, deviceName: string, lines: CartLin
   const number = await nextNumber(mid);
   const r = await createCloverOrder(mid, lines, { title: `Borne ${deviceName} · #${number}`, note: 'Payer au comptoir / Pay at counter — T4CTILE' });
   if (!r.ok) return { ok: false, error: r.error, status: 502 };
-  await printOrder(mid, r.orderId).catch(() => false);
-  const order: KioskOrder = { number, device: deviceName, cloverOrderId: r.orderId, totalCents: r.totalCents, estimateCents: v.subtotalCents + v.taxCents, ready: false, at: new Date().toISOString() };
+  // The order already exists. Never create it again because printing failed.
+  const printAccepted = await printOrder(mid, r.orderId).catch(() => false);
+  const order: KioskOrder = { number, device: deviceName, cloverOrderId: r.orderId, totalCents: r.totalCents, estimateCents: v.subtotalCents + v.taxCents, printAccepted, ready: false, at: new Date().toISOString() };
   await getStore().put(ORDERS, `${mid}:${r.orderId}`, mid, order, order.at);
   return { ok: true, order };
 }

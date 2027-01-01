@@ -14,5 +14,7 @@ export async function POST(req: Request) {
   if (!b || !Array.isArray(b.lines)) return fail('{ lines: [...] } required');
   const device = await deviceFromKey(req.headers.get('authorization'));
   const r = await placeOrder(c.merchantId, device?.name ?? 'Test', b.lines as CartLine[]);
-  return r.ok ? ok({ number: r.order.number, totalCents: r.order.totalCents ?? r.order.estimateCents }) : fail(r.error, r.status ?? 400);
+  if (!r.ok) return fail(r.error, r.status ?? 400);
+  const { number, totalCents, estimateCents, printAccepted } = r.order;
+  return ok({ number, totalCents: totalCents ?? estimateCents, printAccepted });
 }
