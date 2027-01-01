@@ -3,8 +3,8 @@
 **App ID Clover (production) :** `SFH7X57N3B5FJ`
 **Développeur :** TAKATAK (compte développeur Clover 9KJ25ATT15TTW)
 **Soumission Clover :** les 11 applications ont été soumises le 2026-11-10; le rapport TWILO du 2026-11-13 les indique en attente de révision. Le statut actuel propre à T4CTILE n'a pas été relu directement dans le portail.
-**Production non certifiée au 20 décembre 2026.** Les contrôles publics de santé et de préparation ont renvoyé HTTP 503 depuis le point de vérification. Aucun SHA servi n’a pu être lu.
-**Dépôt :** takatakca/T4CTILE · `main` = `b53efcb1001809301ce5a0f003d9b51d27098820`
+**Production non certifiée au 1er janvier 2027.** Dernier contrôle public consigné : HTTP 503 le 20 décembre 2026. Aucun SHA servi n'a pu être lu.
+**Dépôt :** takatakca/T4CTILE · référence de source à la rédaction : `ea51541da6a20fe449c0b25982eb8ccddc9c4a82` (le SHA courant se lit sur `main`).
 
 ## Ce que fait l'app
 
@@ -37,11 +37,11 @@ Inventory R · Orders R/W · Merchant R · Employees R · Customers R/W
 
 Cette application fait partie de la suite TAKATAK sur Clover : les apps partagent le dos d'événements (webhooks Clover), le client reconnu par son numéro de téléphone (+ courriel), et les commandes et paiements Clover. Aucune app ne vit en silo : les données qu'elle produit alimentent les autres apps de la suite (voir `docs/SUITE_KIT.md` et `takatakca/foodhubca/docs/TAKATAK_SUITE.md`).
 
-## État du code au 20 décembre 2026
+## État du code au 1er janvier 2027
 
-- `main` reste à `b53efcb1001809301ce5a0f003d9b51d27098820`.
-- Les PR #6 et #8 sont fusionnées. La CI Node 22 vérifie les types, les tests et la compilation. Matt reste responsable de la fusion dans `main`.
-- Le contrôle strict `/api/readiness` est ajouté sur la branche de relève : il exige PostgreSQL répondant, variables Clover obligatoires, origine HTTPS et SHA de source complet. Voir `DEPLOY.md`.
+- Référence à la rédaction : `ea51541da6a20fe449c0b25982eb8ccddc9c4a82`.
+- Les PR #6 à #10 sont fusionnées. La CI Node 22 vérifie les types, les tests et la compilation. Matt reste responsable de la fusion dans `main`.
+- Le contrôle strict `/api/readiness` exige PostgreSQL répondant, les variables Clover, les trois clés (chiffrement, session, administration), une origine HTTPS et un SHA de source complet et cohérent. Voir `DEPLOY.md` § 2.
 - Le endpoint partagé `/api/health` est une sonde de liveness et ne certifie pas à lui seul PostgreSQL, la configuration Clover ni l'identité de l'image.
 
 **Ce qui marche dans le code :**
