@@ -8,7 +8,7 @@
 
 ## Ce que fait l'app
 
-Interface de commande tactile style grande chaîne + borne libre-service : menu en photos plein écran, gros boutons, options et panier branchés sur le menu Clover. La borne web crée la commande dans Clover et l'envoie à l'impression cuisine; le client paie au comptoir. Le paiement intégré sur l'appareil Android/Kiosk + Payments API n'est pas livré.
+Interface de commande tactile style grande chaîne + borne libre-service : menu en photos plein écran, gros boutons, options et panier branchés sur le menu Clover. La borne web crée la commande dans Clover et demande l'impression en cuisine; si la demande échoue, la commande est conservée, le client présente son numéro au comptoir et le personnel vérifie le billet, sans repasser la commande. Une demande acceptée ne prouve pas la sortie papier. Le client paie au comptoir. Le paiement intégré sur l'appareil Android/Kiosk + Payments API n'est pas livré.
 
 ## Paliers (doctrine de prix de Matt, 2026-10-28)
 
@@ -48,7 +48,7 @@ Cette application fait partie de la suite TAKATAK sur Clover : les apps partagen
 - Connexion Clover OAuth v2 (jetons scellés, rafraîchis seuls, supprimés à la désinstallation) · webhook Clover (vérification, X-Clover-Auth, chaque événement une fois) · PostgreSQL en production ou mémoire en développement/tests · session marchand · paliers lus depuis la facturation Clover · marchand `RNVTBYMCKXEJ1` en lecture seule · lien Suite TAKATAK avec Food Hub · accueil FR/EN, tableau de bord `/app`, pages légales, health/cron et clés d'appareils.
 - Tableau de bord premium avec rôles Clover, actions autorisées, journal d'activité et export JSON.
 - Borne web plein écran `/kiosk` (FR/EN, gros boutons, photos Premium, options min/max, panier, retour auto à l'accueil).
-- Jumelage par clé de borne; commande vérifiée contre le menu Clover, commande Clover « Borne <nom> · #<n> » et impression cuisine.
+- Jumelage par clé de borne; commande vérifiée contre le menu Clover, commande Clover « Borne <nom> · #<n> » et demande d'impression cuisine; échec signalé à la borne et au tableau de bord, sans réimpression automatique.
 - Le marchand peut configurer jusqu’à 10 articles complémentaires Premium par identifiant Clover. Le panier vérifie leur disponibilité dans le menu renvoyé par Clover.
 
 **Ce qui reste :**

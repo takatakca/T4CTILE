@@ -89,6 +89,7 @@ Vérifier la commande, l’impression et le paiement sur un marchand autorisé s
 
 - Installer seulement sur un marchand de production explicitement autorisé par Matt; le marchand `RNVTBYMCKXEJ1` reste strictement en lecture seule.
 - Vérifier OAuth, lecture du menu, jumelage/révocation de borne, changement de langue et écran d'attente.
+- Impression cuisine : si le tableau de bord indique « Impression cuisine à vérifier », vérifier le billet en cuisine et ne pas repasser la commande. Essayer en français et en anglais une impression acceptée, refusée et interrompue (essai matériel autorisé séparément).
 - Le paiement intégré sur l'appareil Android/Kiosk + Payments API n'est pas livré; le parcours web actuel fait payer au comptoir.
 - Fidélité LOY4LTY, carte-cadeau REW4RDS et ventes suggestives M4RKETING restent à intégrer/valider dans T4CTILE.
 - Tester physiquement démarrage plein écran, cibles tactiles, options/panier, inactivité, reconnexion, reload et accessibilité sur l'appareil réel.
