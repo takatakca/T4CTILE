@@ -75,7 +75,9 @@ describe('lot C', () => {
     expect(s).toContain('--build-arg SOURCE_COMMIT=<SHA>');
     expect(s).toContain('wget -qO- --header="Authorization: Bearer $ADMIN_TOKEN"');
     expect(s).not.toContain('curl ');
-    expect(read('Dockerfile')).toMatch(/FROM node:22-alpine AS run/);
+    const dockerfile = read('Dockerfile');
+    expect(dockerfile).toMatch(/^ARG NODE_IMAGE=node:22-alpine$/m);
+    expect(dockerfile).toContain('FROM ${NODE_IMAGE} AS run');
     expect(await check({ CLOVER_WEBHOOK_AUTH: '' })).toMatchObject({ status: 503, body: { missing: ['CLOVER_WEBHOOK_AUTH'] } });
   });
 

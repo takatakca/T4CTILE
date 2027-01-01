@@ -1,16 +1,18 @@
 # Coolify / any Docker host. Build: docker build -t app . · Run: docker run -p 3000:3000 --env-file .env app
-FROM node:22-alpine AS deps
+ARG NODE_IMAGE=node:22-alpine
+FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
-COPY package.json package-lock.json* ./
-RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+# Match the repository’s legacy-peer-deps setting without importing host credentials.
+RUN npm ci --legacy-peer-deps --no-audit --no-fund
 
-FROM node:22-alpine AS build
+FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm test && npm run build
+RUN --network=none npm test && npm run build
 
-FROM node:22-alpine AS run
+FROM ${NODE_IMAGE} AS run
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build /app/.next/standalone ./
