@@ -1,7 +1,7 @@
 // T4CTILE: kiosk order → checked → Clover order + kitchen print, numbers per day, rate limit, ready from Food Hub.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { kioskMenu, liveSuggestedItemIds, placeOrder, recentOrders, saveSettings, type KioskSettings } from '@/lib/domain/kiosk';
-import { createElement } from 'react';
+import { createElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { KioskReceipt } from '@/components/Kiosk';
 import { Panel } from '@/components/Panel';
@@ -26,6 +26,14 @@ beforeEach(async () => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+type El = ReactElement<{ children?: ReactNode; onClick?: () => void }>;
+function findButtons(node: ReactNode): El[] {
+  if (Array.isArray(node)) return node.flatMap(findButtons);
+  if (!isValidElement(node)) return [];
+  const el = node as El;
+  return el.type === 'button' ? [el] : findButtons(el.props.children);
+}
+
 describe('kiosk', () => {
   it.each(['fr', 'en'] as const)('warns the guest and staff about unconfirmed printing in %s', async (lang) => {
     printerOnline = false;
@@ -35,9 +43,27 @@ describe('kiosk', () => {
     expect(screen).toContain('role="alert"');
     expect(screen).toContain('>1</p>');
     expect(screen).toContain(lang === 'fr' ? 'Montrez ce numéro' : 'Show this number');
-    expect(screen).not.toContain('<button');
+    expect(screen).toContain(lang === 'fr' ? 'J’ai noté mon numéro</button>' : 'I noted my number</button>');
     const panel = await Panel({ ctx: { merchantId: MID, lang } as PageCtx, section: 'orders' });
     expect(renderToStaticMarkup(panel)).toContain(lang === 'fr' ? 'Impression cuisine à vérifier' : 'Check kitchen ticket');
+  });
+
+  it('closes the print warning with its button only, without a new order or reprint', async () => {
+    printerOnline = false;
+    await placeOrder(MID, 'Entrée', [{ itemId: 'ITEMSODA0001', quantity: 1 }]);
+    const [receipt] = await recentOrders(MID);
+    const sent = calls.length;
+    const onDismiss = vi.fn();
+    const root = KioskReceipt({ receipt, lang: 'fr', onDismiss }) as El;
+    expect(root.props.onClick).toBeUndefined();
+    const buttons = findButtons(root);
+    expect(buttons).toHaveLength(1);
+    buttons[0].props.onClick!();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(calls).toHaveLength(sent);
+    expect(calls.filter((c) => c.path.endsWith('/atomic_order/orders'))).toHaveLength(1);
+    expect(calls.filter((c) => c.path.endsWith('/print_event'))).toHaveLength(1);
+    expect(await recentOrders(MID)).toMatchObject([{ number: 1, printAccepted: false }]);
   });
 
   it.each([true, undefined])('keeps the usual confirmation for accepted or legacy orders (%s)', (printAccepted) => {
@@ -46,6 +72,10 @@ describe('kiosk', () => {
     }));
     expect(screen).toContain('Payez au comptoir');
     expect(screen).not.toContain('role="alert"');
+    expect(screen).not.toContain('<button');
+    const onDismiss = vi.fn();
+    (KioskReceipt({ receipt: { number: 12, printAccepted }, lang: 'fr', onDismiss }) as El).props.onClick!();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
   it.each([true, false])('keeps one order and reports print acceptance (%s) through the API', async (accepted) => {

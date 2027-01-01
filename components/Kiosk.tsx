@@ -15,15 +15,19 @@ const $ = (c: number, lang: 'fr' | 'en') => new Intl.NumberFormat(lang === 'en' 
 
 export function KioskReceipt({ receipt, lang, onDismiss }: { receipt: Receipt; lang: 'fr' | 'en'; onDismiss: () => void }) {
   const fr = lang === 'fr';
+  // A print warning closes on its button, not on a stray tap. The button only closes this screen.
   return (
-    <div className="kiosk-full" onClick={onDismiss}>
+    <div className="kiosk-full" onClick={receipt.printAccepted === false ? undefined : onDismiss}>
       <p style={{ fontSize: 28 }}>{fr ? 'Merci ! Votre numéro :' : 'Thank you! Your number:'}</p>
       <p style={{ fontSize: 120, fontWeight: 900, margin: 0, color: 'var(--cyan)' }}>{receipt.number}</p>
       {receipt.printAccepted === false ? (
-        <p className="banner banner-warn" role="alert" style={{ fontSize: 24 }}>
-          {fr ? 'Commande enregistrée. Impression en cuisine non confirmée. Montrez ce numéro au comptoir sans repasser la commande.'
-            : 'Order received. Kitchen printing was not confirmed. Show this number at the counter. Do not order again.'}
-        </p>
+        <>
+          <p className="banner banner-warn" role="alert" style={{ fontSize: 24 }}>
+            {fr ? 'Commande enregistrée. Impression en cuisine non confirmée. Montrez ce numéro au comptoir sans repasser la commande.'
+              : 'Order received. Kitchen printing was not confirmed. Show this number at the counter. Do not order again.'}
+          </p>
+          <button type="button" style={{ minHeight: 72, fontSize: 24 }} onClick={onDismiss}>{fr ? 'J’ai noté mon numéro' : 'I noted my number'}</button>
+        </>
       ) : (
         <p style={{ fontSize: 24 }}>{fr ? 'Payez au comptoir. Nous vous appelons quand c’est prêt.' : 'Pay at the counter. We will call you when it is ready.'}</p>
       )}
