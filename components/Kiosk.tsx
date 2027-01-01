@@ -9,8 +9,27 @@ type Group = { id: string; name: string; min: number; max: number | null; modifi
 type Item = { id: string; name: string; priceCents: number; taxPct: number; photo: string | null; groups: Group[] };
 type Menu = { categories: Array<{ id: string; name: string; itemIds: string[] }>; items: Record<string, Item> };
 type Line = { itemId: string; quantity: number; modifierIds: string[] };
+type Receipt = { number: number; printAccepted?: boolean };
 const KEY = 't4ctile-kiosk-key';
 const $ = (c: number, lang: 'fr' | 'en') => new Intl.NumberFormat(lang === 'en' ? 'en-CA' : 'fr-CA', { style: 'currency', currency: 'CAD' }).format(c / 100);
+
+export function KioskReceipt({ receipt, lang, onDismiss }: { receipt: Receipt; lang: 'fr' | 'en'; onDismiss: () => void }) {
+  const fr = lang === 'fr';
+  return (
+    <div className="kiosk-full" onClick={onDismiss}>
+      <p style={{ fontSize: 28 }}>{fr ? 'Merci ! Votre numéro :' : 'Thank you! Your number:'}</p>
+      <p style={{ fontSize: 120, fontWeight: 900, margin: 0, color: 'var(--cyan)' }}>{receipt.number}</p>
+      {receipt.printAccepted === false ? (
+        <p className="banner banner-warn" role="alert" style={{ fontSize: 24 }}>
+          {fr ? 'Commande enregistrée. Impression en cuisine non confirmée. Montrez ce numéro au comptoir sans repasser la commande.'
+            : 'Order received. Kitchen printing was not confirmed. Show this number at the counter. Do not order again.'}
+        </p>
+      ) : (
+        <p style={{ fontSize: 24 }}>{fr ? 'Payez au comptoir. Nous vous appelons quand c’est prêt.' : 'Pay at the counter. We will call you when it is ready.'}</p>
+      )}
+    </div>
+  );
+}
 
 export function Kiosk() {
   const [key, setKey] = useState<string | null>(null);
@@ -22,7 +41,7 @@ export function Kiosk() {
   const [cat, setCat] = useState<string | null>(null);
   const [open, setOpen] = useState<Item | null>(null);
   const [cart, setCart] = useState<Line[]>([]);
-  const [done, setDone] = useState<number | null>(null);
+  const [done, setDone] = useState<Receipt | null>(null);
   const [busy, setBusy] = useState(false);
   const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = (fr: string, en: string) => (lang === 'en' ? en : fr);
@@ -47,6 +66,11 @@ export function Kiosk() {
   useEffect(() => { void load(); const id = setInterval(load, 5 * 60_000); return () => clearInterval(id); }, [load]);
 
   const reset = useCallback(() => { setStarted(false); setCart([]); setOpen(null); setDone(null); setLang('fr'); }, []);
+  useEffect(() => {
+    if (!done) return;
+    const timer = setTimeout(reset, 20_000);
+    return () => clearTimeout(timer);
+  }, [done, reset]);
   const touch = useCallback(() => {
     if (idle.current) clearTimeout(idle.current);
     idle.current = setTimeout(reset, (settings.idleSeconds || 90) * 1000);
@@ -71,27 +95,20 @@ export function Kiosk() {
   }, [cart, lineCents, menu]);
 
   async function send() {
-    if (!key || !cart.length) return;
+    if (!key || !cart.length || busy) return;
     setBusy(true); setErr('');
     const res = await fetch('/api/kiosk/orders', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body: JSON.stringify({ lines: cart }) }).catch(() => null);
     const j = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
     if (!res?.ok) { setErr(j.error ?? t('Commande non envoyée. Demandez au comptoir.', 'Order not sent. Please ask at the counter.')); return; }
-    setDone(j.number); setCart([]);
-    setTimeout(reset, 20_000);
+    setDone({ number: j.number, printAccepted: j.printAccepted }); setCart([]);
   }
 
   if (!key) return <main style={{ padding: 32 }}><h1>T4CTILE</h1><p>{t('Borne non jumelée : ouvrez l’adresse de jumelage du tableau de bord (…/kiosk?key=dk_…).', 'Kiosk not paired: open the pairing address from the dashboard (…/kiosk?key=dk_…).')}</p></main>;
   if (err && !menu) return <main style={{ padding: 32 }}><h1>T4CTILE</h1><p className="banner banner-stop">{err}</p><button onClick={load}>{t('Réessayer', 'Try again')}</button></main>;
   if (!menu) return <main style={{ padding: 32 }}><p>…</p></main>;
 
-  if (done !== null) return (
-    <div className="kiosk-full" onClick={reset}>
-      <p style={{ fontSize: 28 }}>{t('Merci ! Votre numéro :', 'Thank you! Your number:')}</p>
-      <p style={{ fontSize: 120, fontWeight: 900, margin: 0, color: 'var(--cyan)' }}>{done}</p>
-      <p style={{ fontSize: 24 }}>{t('Payez au comptoir. Nous vous appelons quand c’est prêt.', 'Pay at the counter. We will call you when it is ready.')}</p>
-    </div>
-  );
+  if (done) return <KioskReceipt receipt={done} lang={lang} onDismiss={reset} />;
 
   if (!started) return (
     <div className="kiosk-full" onClick={() => setStarted(true)}>
